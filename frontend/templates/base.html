@@ -9,16 +9,55 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
                         dayflow: {
-                            primary: '#2563eb',
-                            success: '#16a34a',
-                            warning: '#d97706',
-                            danger: '#dc2626',
-                            neutral: '#6b7280'
+                            primary: {
+                                50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+                                400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+                                800: '#1e40af', 900: '#1e3a8a', DEFAULT: '#3b82f6'
+                            },
+                            success: {
+                                50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+                                400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+                                800: '#166534', 900: '#14532d', DEFAULT: '#22c55e'
+                            },
+                            warning: {
+                                50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
+                                400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
+                                800: '#92400e', 900: '#78350f', DEFAULT: '#f59e0b'
+                            },
+                            danger: {
+                                50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5',
+                                400: '#f87171', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c',
+                                800: '#991b1b', 900: '#7f1d1d', DEFAULT: '#ef4444'
+                            },
+                            dark: {
+                                50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1',
+                                400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155',
+                                800: '#1e293b', 900: '#0f172a', 950: '#020617', DEFAULT: '#0f172a'
+                            }
                         }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                        slideDown: { '0%': { transform: 'translateY(-20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'soft-lg': '0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 20px 25px -5px rgba(0, 0, 0, 0.05)',
+                        'glow-primary': '0 0 20px rgba(59, 130, 246, 0.5)',
+                        'glow-success': '0 0 20px rgba(34, 197, 94, 0.5)',
+                        'glow-danger': '0 0 20px rgba(239, 68, 68, 0.5)',
                     }
                 }
             }
@@ -28,78 +67,117 @@
     <!-- HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <!-- Custom CSS -->
     <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
         /* HTMX Loading Indicator */
-        .htmx-indicator {
-            display: none;
-        }
-        .htmx-request .htmx-indicator {
-            display: inline-block;
-        }
-        .htmx-request.htmx-indicator {
-            display: inline-block;
-        }
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: inline-block; }
+        .htmx-request.htmx-indicator { display: inline-block; }
         
         /* Drawer Animation */
-        .drawer {
-            transition: transform 0.3s ease-in-out;
-        }
-        .drawer-closed {
-            transform: translateX(100%);
-        }
-        .drawer-open {
-            transform: translateX(0);
-        }
+        .drawer { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .drawer-closed { transform: translateX(100%); }
+        .drawer-open { transform: translateX(0); }
         
         /* Modal Overlay */
-        .modal-overlay {
-            background-color: rgba(0, 0, 0, 0.5);
-        }
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
         
         /* Skip Link */
         .skip-link {
-            position: absolute;
-            top: -40px;
-            left: 0;
-            background: #2563eb;
-            color: white;
-            padding: 8px;
-            z-index: 100;
+            position: absolute; top: -40px; left: 0;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white; padding: 12px 24px; z-index: 100;
+            border-radius: 0 0 8px 0; font-weight: 500; transition: top 0.3s ease;
         }
-        .skip-link:focus {
-            top: 0;
+        .skip-link:focus { top: 0; }
+        
+        /* Glass morphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .dark .glass { background: rgba(15, 23, 42, 0.7); }
+        
+        /* Gradients */
+        .gradient-primary { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .gradient-success { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+        .gradient-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .gradient-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .gradient-dark { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+        
+        /* Card hover */
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
         }
         
-        /* Table Styles */
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .data-table th,
-        .data-table td {
-            padding: 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        .data-table th {
-            font-weight: 600;
-            background-color: #f9fafb;
-        }
-        .data-table tbody tr:hover {
-            background-color: #f9fafb;
-        }
+        /* Button animations */
+        .btn-animate { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-animate:active { transform: scale(0.96); }
         
         /* Focus Styles */
-        *:focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
+        *:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 6px; }
+        
+        /* Table Styles */
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        .data-table th {
+            font-weight: 600;
+            background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%);
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .dark .data-table th {
+            background: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+            border-bottom: 2px solid #334155;
+        }
+        .data-table th:first-child { border-top-left-radius: 12px; }
+        .data-table th:last-child { border-top-right-radius: 12px; }
+        .data-table td { border-bottom: 1px solid #e2e8f0; }
+        .dark .data-table td { border-bottom: 1px solid #334155; }
+        .data-table tbody tr { transition: all 0.2s ease; }
+        .data-table tbody tr:hover { background-color: #f8fafc; }
+        .dark .data-table tbody tr:hover { background-color: #1e293b; }
+        
+        /* Progress bar animation */
+        .progress-bar { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%; animation: skeleton-loading 1.5s infinite;
+        }
+        .dark .skeleton {
+            background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
+            background-size: 200% 100%;
+        }
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
     </style>
     
     {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-gray-50 text-gray-900">
+<body class="h-full bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-dayflow-dark-950 dark:via-dayflow-dark-900 dark:to-dayflow-dark-800 text-gray-900 dark:text-gray-100 transition-colors duration-300">
     <!-- Skip Link for Accessibility -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
     
@@ -116,11 +194,22 @@
             <!-- Main Content -->
             <main id="main-content" class="flex-1 lg:ml-64">
                 <!-- Toast Container -->
-                <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2">
+                <div id="toast-container" class="fixed top-20 right-6 z-50 space-y-3 max-w-sm">
                     {% if messages %}
                         {% for message in messages %}
-                        <div class="px-4 py-3 rounded-lg shadow-lg {% if message.level == 'error' %}bg-red-100 text-red-800{% elif message.level == 'success' %}bg-green-100 text-green-800{% elif message.level == 'warning' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}" role="status">
-                            {{ message.text }}
+                        <div class="group flex items-center p-4 rounded-xl shadow-soft-lg animate-slide-up {% if message.level == 'error' %}bg-gradient-to-r from-red-500 to-red-600 text-white{% elif message.level == 'success' %}bg-gradient-to-r from-green-500 to-green-600 text-white{% elif message.level == 'warning' %}bg-gradient-to-r from-amber-500 to-orange-600 text-white{% else %}bg-gradient-to-r from-blue-500 to-indigo-600 text-white{% endif %}" role="status">
+                            <div class="flex-shrink-0">
+                                {% if message.level == 'error' %}
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {% elif message.level == 'success' %}
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {% elif message.level == 'warning' %}
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                {% else %}
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {% endif %}
+                            </div>
+                            <p class="ml-3 font-medium">{{ message.text }}</p>
                         </div>
                         {% endfor %}
                     {% endif %}
@@ -130,14 +219,19 @@
                 <div id="modal-container"></div>
                 
                 <!-- Drawer Container -->
-                <div id="drawer" class="drawer drawer-closed fixed top-0 right-0 h-full w-96 bg-white shadow-xl z-40 overflow-y-auto"></div>
+                <div id="drawer" class="drawer drawer-closed fixed top-0 right-0 h-full w-full sm:w-[480px] bg-white dark:bg-dayflow-dark-900 shadow-2xl z-40 overflow-y-auto border-l border-gray-200 dark:border-dayflow-dark-700"></div>
                 
                 <!-- Page Content -->
-                <div class="py-6">
+                <div class="py-8">
                     {% block header %}
-                    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-                        <h1 class="text-2xl font-semibold text-gray-900">{% block page_title %}{% endblock %}</h1>
-                        {% block page_subtitle %}{% endblock %}
+                    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h1 class="text-3xl font-bold bg-gradient-to-r from-dayflow-primary-600 to-dayflow-primary-800 dark:from-dayflow-primary-400 dark:to-dayflow-primary-300 bg-clip-text text-transparent">{% block page_title %}{% endblock %}</h1>
+                                {% block page_subtitle %}{% endblock %}
+                            </div>
+                            {% block header_actions %}{% endblock %}
+                        </div>
                     </header>
                     {% endblock %}
                     
