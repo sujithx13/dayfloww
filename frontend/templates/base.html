@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dayflow - Human Resource Management System{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dayflow: {
+                            primary: '#2563eb',
+                            success: '#16a34a',
+                            warning: '#d97706',
+                            danger: '#dc2626',
+                            neutral: '#6b7280'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        /* HTMX Loading Indicator */
+        .htmx-indicator {
+            display: none;
+        }
+        .htmx-request .htmx-indicator {
+            display: inline-block;
+        }
+        .htmx-request.htmx-indicator {
+            display: inline-block;
+        }
+        
+        /* Drawer Animation */
+        .drawer {
+            transition: transform 0.3s ease-in-out;
+        }
+        .drawer-closed {
+            transform: translateX(100%);
+        }
+        .drawer-open {
+            transform: translateX(0);
+        }
+        
+        /* Modal Overlay */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #2563eb;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+        }
+        .skip-link:focus {
+            top: 0;
+        }
+        
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .data-table th {
+            font-weight: 600;
+            background-color: #f9fafb;
+        }
+        .data-table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        /* Focus Styles */
+        *:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-gray-50 text-gray-900">
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    {% if user.is_authenticated %}
+    <!-- Application Shell -->
+    <div class="min-h-full">
+        <!-- Topbar -->
+        {% include 'base/navbar.html' %}
+        
+        <div class="flex">
+            <!-- Sidebar -->
+            {% include 'base/sidebar.html' %}
+            
+            <!-- Main Content -->
+            <main id="main-content" class="flex-1 lg:ml-64">
+                <!-- Toast Container -->
+                <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="px-4 py-3 rounded-lg shadow-lg {% if message.level == 'error' %}bg-red-100 text-red-800{% elif message.level == 'success' %}bg-green-100 text-green-800{% elif message.level == 'warning' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}" role="status">
+                            {{ message.text }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Modal Container -->
+                <div id="modal-container"></div>
+                
+                <!-- Drawer Container -->
+                <div id="drawer" class="drawer drawer-closed fixed top-0 right-0 h-full w-96 bg-white shadow-xl z-40 overflow-y-auto"></div>
+                
+                <!-- Page Content -->
+                <div class="py-6">
+                    {% block header %}
+                    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+                        <h1 class="text-2xl font-semibold text-gray-900">{% block page_title %}{% endblock %}</h1>
+                        {% block page_subtitle %}{% endblock %}
+                    </header>
+                    {% endblock %}
+                    
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        {% block content %}{% endblock %}
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    {% else %}
+    <!-- Public Pages Layout -->
+    <main id="main-content">
+        {% block public_content %}{% endblock %}
+    </main>
+    {% endif %}
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!-- Loading State Component -->
+<!-- Usage: {% include 'components/loading_state.html' with text="Loading..." %} -->
+
+<div class="flex items-center justify-center py-12">
+    <div class="flex items-center space-x-3">
+        <!-- Spinner -->
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-dayflow-primary"></div>
+        {% if text %}
+        <span class="text-sm text-gray-500">{{ text }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- HTMX Indicator - shows during HTMX requests -->
+<div class="htmx-indicator flex items-center justify-center py-12">
+    <div class="flex items-center space-x-3">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-dayflow-primary"></div>
+        <span class="text-sm text-gray-500">Loading...</span>
+    </div>
+</div>

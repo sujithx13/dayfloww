@@ -1,0 +1,28 @@
+<!-- Employee Avatar Component -->
+<!-- Usage: {% include 'components/employee_avatar.html' with user=user size='md' %} -->
+<!-- Sizes: sm (h-6 w-6), md (h-8 w-8), lg (h-10 w-10), xl (h-12 w-12) -->
+
+{% if size == 'sm' %}
+    {% assign avatar_size = 'h-6 w-6 text-xs' %}
+{% elsif size == 'lg' %}
+    {% assign avatar_size = 'h-10 w-10 text-sm' %}
+{% elsif size == 'xl' %}
+    {% assign avatar_size = 'h-12 w-12 text-base' %}
+{% else %}
+    {% assign avatar_size = 'h-8 w-8 text-xs' %}
+{% endif %}
+
+<div class="{{ avatar_size }} rounded-full bg-dayflow-primary flex items-center justify-center text-white font-medium flex-shrink-0">
+    {% if user.avatar_url %}
+        <img src="{{ user.avatar_url }}" alt="{{ user.get_full_name|default:user.email }}" class="h-full w-full rounded-full object-cover">
+    {% else %}
+        {% comment %} Generate initials from name {% endcomment %}
+        {% if user.first_name and user.last_name %}
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        {% elsif user.get_full_name %}
+            {{ user.get_full_name|first|upper }}
+        {% else %}
+            {{ user.email|first|upper }}
+        {% endif %}
+    {% endif %}
+</div>
