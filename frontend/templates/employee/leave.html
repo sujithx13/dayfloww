@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Management - Dayflow{% endblock %}
+
+{% block page_title %}Leave & Time Off{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Leave Application Form (Left Column) -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sticky top-24">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Apply for Leave</h2>
+            
+            <form hx-post="/employee/leave/apply" hx-target="#leave-result" hx-swap="innerHTML" class="space-y-4">
+                <!-- Leave Type -->
+                <div>
+                    <label for="leave_type" class="block text-sm font-medium text-gray-700 mb-1">Leave Type</label>
+                    <select name="leave_type" id="leave_type" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-dayflow-primary focus:border-transparent">
+                        <option value="">Select type...</option>
+                        <option value="PAID">Paid Leave ({{ paid_balance }} available)</option>
+                        <option value="SICK">Sick Leave ({{ sick_balance }} available)</option>
+                        <option value="UNPAID">Unpaid Leave</option>
+                    </select>
+                </div>
+                
+                <!-- Start Date -->
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                    <input type="date" name="start_date" id="start_date" required min="{{ today }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-dayflow-primary focus:border-transparent">
+                </div>
+                
+                <!-- End Date -->
+                <div>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                    <input type="date" name="end_date" id="end_date" required min="{{ today }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-dayflow-primary focus:border-transparent">
+                </div>
+                
+                <!-- Reason -->
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+                    <textarea name="reason" id="reason" rows="3" required 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-dayflow-primary focus:border-transparent"
+                              placeholder="Brief reason for your leave request..."></textarea>
+                </div>
+                
+                <!-- Duration Preview -->
+                <div id="duration-preview" class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-sm text-gray-600">Duration will be calculated automatically</p>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="w-full px-4 py-2 bg-dayflow-primary hover:bg-blue-700 text-white font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-dayflow-primary focus:ring-offset-2">
+                    Submit Request
+                </button>
+            </form>
+            
+            <!-- Result Container -->
+            <div id="leave-result" class="mt-4"></div>
+        </div>
+    </div>
+    
+    <!-- Leave History and Balances (Right Column) -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Leave Balances -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Leave Balances</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Paid Leave -->
+                <div class="p-4 bg-green-50 rounded-lg border border-green-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-green-700 font-medium">Paid Leave</span>
+                        <svg class="h-5 w-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-green-900">{{ paid_balance }}</p>
+                    <p class="text-xs text-green-600 mt-1">of {{ paid_total }} days</p>
+                    <div class="mt-2 w-full bg-green-200 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: {{ paid_percentage }}%"></div>
+                    </div>
+                </div>
+                
+                <!-- Sick Leave -->
+                <div class="p-4 bg-amber-50 rounded-lg border border-amber-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-amber-700 font-medium">Sick Leave</span>
+                        <svg class="h-5 w-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-amber-900">{{ sick_balance }}</p>
+                    <p class="text-xs text-amber-600 mt-1">of {{ sick_total }} days</p>
+                    <div class="mt-2 w-full bg-amber-200 rounded-full h-2">
+                        <div class="bg-amber-500 h-2 rounded-full" style="width: {{ sick_percentage }}%"></div>
+                    </div>
+                </div>
+                
+                <!-- Unpaid Leave -->
+                <div class="p-4 bg-red-50 rounded-lg border border-red-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-red-700 font-medium">Unpaid Leave</span>
+                        <svg class="h-5 w-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-2xl font-bold text-red-900">{{ unpaid_balance }}</p>
+                    <p class="text-xs text-red-600 mt-1">Unlimited</p>
+                    <div class="mt-2 w-full bg-red-200 rounded-full h-2">
+                        <div class="bg-red-500 h-2 rounded-full" style="width: {{ unpaid_percentage }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leave History -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-900">Leave History</h2>
+                    
+                    <!-- Filter Tabs -->
+                    <div class="flex space-x-2">
+                        <a href="?status=all" hx-get="?status=all" hx-target="#leave-history" hx-push-url="true" 
+                           class="px-3 py-1 text-sm font-medium rounded-md {% if selected_status == 'all' %}bg-dayflow-primary text-white{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            All
+                        </a>
+                        <a href="?status=pending" hx-get="?status=pending" hx-target="#leave-history" hx-push-url="true"
+                           class="px-3 py-1 text-sm font-medium rounded-md {% if selected_status == 'pending' %}bg-dayflow-primary text-white{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            Pending
+                        </a>
+                        <a href="?status=approved" hx-get="?status=approved" hx-target="#leave-history" hx-push-url="true"
+                           class="px-3 py-1 text-sm font-medium rounded-md {% if selected_status == 'approved' %}bg-dayflow-primary text-white{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            Approved
+                        </a>
+                        <a href="?status=rejected" hx-get="?status=rejected" hx-target="#leave-history" hx-push-url="true"
+                           class="px-3 py-1 text-sm font-medium rounded-md {% if selected_status == 'rejected' %}bg-dayflow-primary text-white{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            Rejected
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="leave-history" class="divide-y divide-gray-100">
+                {% for leave in leave_history %}
+                <div class="p-6 hover:bg-gray-50">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-4">
+                            <div class="p-2 {% if leave.type == 'PAID' %}bg-green-100{% elsif leave.type == 'SICK' %}bg-amber-100{% else %}bg-gray-100{% endif %} rounded-lg">
+                                <svg class="h-5 w-5 {% if leave.type == 'PAID' %}text-green-600{% elsif leave.type == 'SICK' %}text-amber-600{% else %}text-gray-600{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h3 class="text-sm font-medium text-gray-900">{{ leave.type }} Leave</h3>
+                                    {% include 'components/badge.html' with status=leave.status %}
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">{{ leave.start_date }} → {{ leave.end_date }}</p>
+                                <p class="text-xs text-gray-500 mt-1">{{ leave.duration }} days • Submitted on {{ leave.submitted_date }}</p>
+                                {% if leave.reason %}
+                                <p class="text-sm text-gray-600 mt-2">{{ leave.reason }}</p>
+                                {% endif %}
+                                {% if leave.comments %}
+                                <div class="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600">
+                                    <strong>HR Comment:</strong> {{ leave.comments }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if leave.status == 'PENDING' %}
+                        <button 
+                            hx-post="/employee/leave/{{ leave.id }}/withdraw"
+                            hx-target="#leave-history"
+                            hx-confirm="Are you sure you want to withdraw this request?"
+                            class="text-sm text-red-600 hover:text-red-800 font-medium">
+                            Withdraw
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-6">
+                    {% include 'components/empty_state.html' with title="No leave requests" subtitle="You haven't submitted any leave requests yet." icon="calendar" action_text="Apply for Leave" action_url="#apply-form" %}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if has_more_pages %}
+            <div class="border-t border-gray-200 px-6 py-4 flex items-center justify-between">
+                <p class="text-sm text-gray-500">Showing {{ start_record }} to {{ end_record }} of {{ total_records }} requests</p>
+                <div class="flex space-x-2">
+                    {% if has_previous %}
+                    <a href="?page={{ previous_page }}&status={{ selected_status }}" 
+                       hx-get="?page={{ previous_page }}&status={{ selected_status }}"
+                       hx-target="#leave-history"
+                       hx-push-url="true"
+                       class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Previous</a>
+                    {% endif %}
+                    
+                    {% if has_next %}
+                    <a href="?page={{ next_page }}&status={{ selected_status }}" 
+                       hx-get="?page={{ next_page }}&status={{ selected_status }}"
+                       hx-target="#leave-history"
+                       hx-push-url="true"
+                       class="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

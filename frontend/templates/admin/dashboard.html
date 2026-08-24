@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Dayflow{% endblock %}
+
+{% block page_title %}Organization Health{% endblock %}
+
+{% block page_subtitle %}
+<p class="mt-1 text-sm text-gray-500">Overview for {{ current_month }} {{ current_year }}</p>
+{% endblock %}
+
+{% block content %}
+<!-- Organization Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    {% include 'components/stat_card.html' with title="Total Employees" value=total_employees icon="users" trend=employee_growth trend_type="positive" %}
+    
+    {% include 'components/stat_card.html' with title="Attendance Rate" value=attendance_rate icon="check" trend=attendance_trend trend_type="positive" %}
+    
+    {% include 'components/stat_card.html' with title="On Leave Today" value=on_leave_count subtitle="employees" icon="calendar" %}
+    
+    {% include 'components/stat_card.html' with title="Pending Requests" value=pending_requests subtitle="awaiting action" icon="alert" trend=pending_change trend_type="negative" %}
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left Column (2/3) -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Pending Leave Requests -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-900">Pending Leave Requests</h2>
+                    <a href="/admin/leave?status=pending" class="text-sm text-dayflow-primary hover:text-blue-700 font-medium">View all →</a>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="data-table w-full">
+                    <thead>
+                        <tr class="bg-gray-50">
+                            <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Employee</th>
+                            <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Leave Type</th>
+                            <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Dates</th>
+                            <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Duration</th>
+                            <th class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Coverage</th>
+                            <th class="text-right text-xs font-medium text-gray-500 uppercase tracking-wider px-6 py-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for request in pending_leave_requests %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    {% include 'components/employee_avatar.html' with user=request.employee size='sm' %}
+                                    <div class="ml-3">
+                                        <p class="text-sm font-medium text-gray-900">{{ request.employee_name }}</p>
+                                        <p class="text-xs text-gray-500">{{ request.department }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-sm text-gray-700">{{ request.leave_type }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-sm text-gray-700">{{ request.start_date }} - {{ request.end_date }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-sm text-gray-700">{{ request.duration }} days</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if request.coverage_risk == "HIGH" %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    High Risk
+                                </span>
+                                {% elsif request.coverage_risk == "MEDIUM" %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                    Medium
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    OK
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end space-x-2">
+                                    <a href="/admin/leave/{{ request.id }}" class="text-sm text-dayflow-primary hover:text-blue-700 font-medium">Review</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-8">
+                                {% include 'components/empty_state.html' with title="No pending requests" subtitle="All leave requests have been processed." icon="check" %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Attendance Anomalies -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-gray-900">Attendance Anomalies</h2>
+                    <a href="/admin/alerts" class="text-sm text-dayflow-primary hover:text-blue-700 font-medium">View all →</a>
+                </div>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                {% for anomaly in anomalies %}
+                {% include 'components/anomaly_card.html' with employee_id=anomaly.employee_id employee_name=anomaly.employee_name anomaly_type=anomaly.type normal_time=anomaly.normal_time recent_time=anomaly.recent_time reason=anomaly.reason %}
+                {% empty %}
+                {% include 'components/empty_state.html' with title="No anomalies detected" subtitle="Attendance patterns are normal across the organization." icon="check" %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column (1/3) -->
+    <div class="space-y-6">
+        <!-- Coverage Risks -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Coverage Risks</h2>
+            
+            <div class="space-y-4">
+                {% for team in team_coverage %}
+                <div class="border border-gray-100 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-900">{{ team.name }}</span>
+                        {% if team.risk == "RED" %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">High Risk</span>
+                        {% elsif team.risk == "AMBER" %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">Medium</span>
+                        {% else %}
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">OK</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-500">{{ team.available }}/{{ team.total }} available</span>
+                        <span class="font-medium {% if team.percentage >= 80 %}text-green-600{% elsif team.percentage >= 60 %}text-amber-600{% else %}text-red-600{% endif %}">{{ team.percentage }}%</span>
+                    </div>
+                    <div class="mt-2 w-full bg-gray-200 rounded-full h-2">
+                        <div class="{% if team.percentage >= 80 %}bg-green-500{% elsif team.percentage >= 60 %}bg-amber-500{% else %}bg-red-500{% endif %} h-2 rounded-full" style="width: {{ team.percentage }}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-gray-500 text-center py-4">No coverage risks identified</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Payroll Snapshot -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Payroll Snapshot</h2>
+            
+            <div class="space-y-4">
+                <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                    <span class="text-sm text-gray-500">Total Payroll</span>
+                    <span class="text-lg font-semibold text-gray-900">{{ total_payroll }}</span>
+                </div>
+                
+                <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                    <span class="text-sm text-gray-500">Avg. Salary</span>
+                    <span class="text-lg font-semibold text-gray-900">{{ avg_salary }}</span>
+                </div>
+                
+                <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                    <span class="text-sm text-gray-500">Overtime Hours</span>
+                    <span class="text-lg font-semibold text-gray-900">{{ overtime_hours }}</span>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-500">Next Pay Date</span>
+                    <span class="text-lg font-semibold text-gray-900">{{ next_pay_date }}</span>
+                </div>
+            </div>
+            
+            <a href="/admin/payroll" class="mt-6 block w-full text-center px-4 py-2 bg-dayflow-primary hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                Manage Payroll
+            </a>
+        </div>
+        
+        <!-- Recent Activity Feed -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
+            
+            <div class="space-y-4">
+                {% for activity in recent_activity %}
+                <div class="flex items-start space-x-3">
+                    <div class="flex-shrink-0">
+                        {% if activity.action == 'leave_approved' %}
+                        <div class="p-2 bg-green-100 rounded-lg">
+                            <svg class="h-4 w-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        {% elsif activity.action == 'leave_rejected' %}
+                        <div class="p-2 bg-red-100 rounded-lg">
+                            <svg class="h-4 w-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        {% elsif activity.action == 'employee_added' %}
+                        <div class="p-2 bg-blue-100 rounded-lg">
+                            <svg class="h-4 w-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                            </svg>
+                        </div>
+                        {% else %}
+                        <div class="p-2 bg-gray-100 rounded-lg">
+                            <svg class="h-4 w-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-gray-900 truncate">{{ activity.description }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ activity.timestamp }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-sm text-gray-500 text-center py-4">No recent activity</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-xl shadow-sm p-6 text-white">
+            <h3 class="font-semibold mb-4">Quick Actions</h3>
+            <div class="space-y-2">
+                <a href="/admin/employees/new" class="block w-full text-center px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
+                    Add Employee
+                </a>
+                <a href="/admin/leave?status=pending" class="block w-full text-center px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
+                    Process Leave Requests
+                </a>
+                <a href="/admin/payroll/run" class="block w-full text-center px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
+                    Run Payroll
+                </a>
+                <a href="/admin/analytics" class="block w-full text-center px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium transition-colors">
+                    View Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
